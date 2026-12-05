@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, Tray, nativeImage, shell, dialog } = require("electron");
+const { app, BrowserWindow, Menu, Tray, nativeImage, shell, dialog, screen } = require("electron");
 const { spawn, execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
@@ -234,10 +234,11 @@ function loadWindowState() {
 }
 
 function saveWindowState(win) {
-  if (!win || win.isDestroyed()) return;
+  if (!win || win.isDestroyed() || win.isMinimized()) return;
   try {
     const isMaximized = win.isMaximized();
     const bounds = isMaximized ? win.getNormalBounds() : win.getBounds();
+    if (bounds.width < 400 || bounds.height < 300 || bounds.x <= -10000 || bounds.y <= -10000) return;
     const statePath = path.join(app.getPath("userData"), "window-state.json");
     fs.writeFileSync(
       statePath,
@@ -248,14 +249,31 @@ function saveWindowState(win) {
   }
 }
 
+function isPointVisibleOnAnyDisplay(x, y) {
+  try {
+    const displays = screen.getAllDisplays();
+    return displays.some((d) => {
+      const a = d.workArea;
+      return x >= a.x - 100 && x < a.x + a.width - 100 && y >= a.y - 40 && y < a.y + a.height - 80;
+    });
+  } catch {
+    return false;
+  }
+}
+
 function createWindow() {
   const iconPath = path.join(__dirname, "icon.ico");
   const savedState = loadWindowState();
+  const hasValidPos =
+    typeof savedState.x === "number" &&
+    typeof savedState.y === "number" &&
+    isPointVisibleOnAnyDisplay(savedState.x, savedState.y);
   mainWindow = new BrowserWindow({
     width: Math.max(1024, savedState.width || 1360),
     height: Math.max(680, savedState.height || 860),
-    x: typeof savedState.x === "number" ? savedState.x : undefined,
-    y: typeof savedState.y === "number" ? savedState.y : undefined,
+    x: hasValidPos ? savedState.x : undefined,
+    y: hasValidPos ? savedState.y : undefined,
+    show: true,
     minWidth: 1024,
     minHeight: 680,
     title: "EdgeLog",
@@ -374,7 +392,13 @@ if (!gotLock) {
   app.quit();
 } else {
   app.on("second-instance", () => {
-    if (!mainWindow) return;
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      const win = createWindow();
+      if (serverPort) {
+        void win.loadURL(`http://localhost:${serverPort}`);
+      }
+      return;
+    }
     if (mainWindow.isMinimized()) mainWindow.restore();
     if (!mainWindow.isVisible()) mainWindow.show();
     mainWindow.focus();
