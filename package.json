@@ -1,0 +1,87 @@
+{
+  "name": "edgelog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EdgeLog — Trading Journal & AI Performance Coach",
+  "author": "EdgeLog",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "type-check": "tsc --noEmit",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "seed": "tsx scripts/seed-trades.ts",
+    "desktop": "npm run desktop:prepare && electron .",
+    "desktop:prepare": "npm run build && node scripts/prepare-desktop.mjs",
+    "desktop:build": "npm run desktop:prepare && electron-builder --win dir",
+    "desktop:install": "npm run desktop:build && powershell -ExecutionPolicy Bypass -File scripts/install-desktop.ps1"
+  },
+  "build": {
+    "appId": "com.edgelog.desktop",
+    "productName": "EdgeLog",
+    "electronDist": "node_modules/electron/dist",
+    "afterPack": "scripts/after-pack.cjs",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "icon": "electron/icon.ico",
+      "signExecutable": false
+    }
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^3.9.1",
+    "@radix-ui/react-label": "^2.1.0",
+    "@radix-ui/react-slot": "^1.1.0",
+    "@supabase/ssr": "^0.5.2",
+    "@supabase/supabase-js": "^2.46.1",
+    "@tanstack/react-query": "^5.60.5",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "lightweight-charts": "^5.3.0",
+    "lucide-react": "^0.460.0",
+    "next": "^15.0.3",
+    "papaparse": "^5.4.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.53.2",
+    "recharts": "^2.13.3",
+    "resend": "^4.0.1",
+    "sonner": "^1.7.0",
+    "tailwind-merge": "^2.5.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.2",
+    "@types/node": "^22.9.0",
+    "@types/papaparse": "^5.3.14",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "eslint": "^9.15.0",
+    "eslint-config-next": "^15.0.3",
+    "png-to-ico": "^3.0.2",
+    "postcss": "^8.4.49",
+    "prettier": "^3.3.3",
+    "tailwindcss": "^3.4.15",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  }
+}

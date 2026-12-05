@@ -1,0 +1,4 @@
+{
+  "extends": ["next/core-web-vitals"],
+  "ignorePatterns": ["electron/**", "desktop-dist/**", "dist-desktop/**"]
+}
